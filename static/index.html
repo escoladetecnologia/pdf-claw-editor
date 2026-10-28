@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Claw Editor - Edição Rápida e Leve em Rust</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Vendor Scripts Locais -->
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/pdf-lib.min.js"></script>
+</head>
+<body class="dark-theme">
+  <div id="app" class="app-container">
+    <!-- Header / Toolbar Superior -->
+    <header class="toolbar">
+      <div class="toolbar-section left">
+        <div class="brand">
+          <span class="brand-icon">📑</span>
+          <span class="brand-name">Claw<b>PDF</b></span>
+          <span class="badge-rust">RUST ⚡</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <button id="btn-open" class="btn btn-primary" title="Abrir PDF do Computador">
+          <span class="icon">📂</span> Abrir PDF
+        </button>
+        <button id="btn-save" class="btn btn-success" disabled title="Salvar alterações">
+          <span class="icon">💾</span> Salvar
+        </button>
+        <button id="btn-save-as" class="btn btn-secondary" disabled title="Salvar Como / Exportar">
+          <span class="icon">📥</span> Salvar Como...
+        </button>
+      </div>
+
+      <div class="toolbar-section center">
+        <!-- Navegação de Páginas -->
+        <div class="page-controls">
+          <button id="btn-prev-page" class="btn-icon" disabled title="Página Anterior">◀</button>
+          <span class="page-display">
+            Página <input type="number" id="input-page-num" value="1" min="1" disabled> de <span id="total-pages">0</span>
+          </span>
+          <button id="btn-next-page" class="btn-icon" disabled title="Próxima Página">▶</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Controles de Zoom -->
+        <div class="zoom-controls">
+          <button id="btn-zoom-out" class="btn-icon" title="Diminuir Zoom">－</button>
+          <span id="zoom-value" class="zoom-text">100%</span>
+          <button id="btn-zoom-in" class="btn-icon" title="Aumentar Zoom">＋</button>
+          <button id="btn-zoom-fit" class="btn-icon" title="Ajustar à Largura">↔</button>
+        </div>
+      </div>
+
+      <div class="toolbar-section right">
+        <!-- Ferramentas de Edição -->
+        <button id="btn-add-text" class="btn btn-outline" disabled title="Adicionar nova caixa de texto">
+          <span class="icon">➕</span> Novo Texto
+        </button>
+        <button id="btn-toggle-boxes" class="btn btn-outline active" title="Destacar Caixas de Texto">
+          <span class="icon">🎯</span> Caixas: <b id="boxes-status">ON</b>
+        </button>
+      </div>
+    </header>
+
+    <!-- Barra de Ferramentas Flutuante para a Caixa Selecionada -->
+    <div id="floating-text-toolbar" class="floating-toolbar hidden">
+      <div class="tool-group">
+        <label for="font-size-input">Tamanho:</label>
+        <input type="number" id="font-size-input" min="6" max="120" step="1" value="14">
+        <span>px</span>
+      </div>
+      <div class="tool-group">
+        <label for="font-color-input">Cor:</label>
+        <input type="color" id="font-color-input" value="#000000">
+      </div>
+      <div class="tool-group">
+        <label for="font-family-select">Fonte:</label>
+        <select id="font-family-select">
+          <option value="Helvetica">Helvetica / Arial</option>
+          <option value="TimesRoman">Times New Roman</option>
+          <option value="Courier">Courier / Monospace</option>
+        </select>
+      </div>
+      <button id="btn-delete-box" class="btn-danger-icon" title="Excluir Caixa">🗑️</button>
+    </div>
+
+    <!-- Área Principal de Conteúdo -->
+    <main class="main-workspace">
+      <!-- Painel Lateral de Miniaturas -->
+      <aside id="sidebar-thumbnails" class="thumbnails-sidebar hidden">
+        <div class="sidebar-header">Miniaturas</div>
+        <div id="thumbnails-container" class="thumbnails-list"></div>
+      </aside>
+
+      <!-- Viewport do Documento -->
+      <section id="viewport-container" class="viewport-container">
+        <!-- Dropzone de Boas-Vindas -->
+        <div id="empty-state" class="empty-state">
+          <div class="dropzone" id="dropzone">
+            <div class="drop-icon">📄</div>
+            <h2>Arraste e solte o seu PDF aqui</h2>
+            <p>Ou clique no botão abaixo para selecionar um arquivo</p>
+            <button id="btn-dropzone-open" class="btn btn-primary btn-large">
+              <span>📂</span> Selecionar Arquivo PDF
+            </button>
+            <div class="dropzone-hints">
+              <span>⚡ Motor ultraleve em Rust</span>
+              <span>✏️ Edição direta estilo Adobe</span>
+              <span>🔒 100% Local e Seguro</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Palco do PDF (Onde o Canvas e o Text Overlay residem) -->
+        <div id="pdf-stage" class="pdf-stage hidden">
+          <div id="page-wrapper" class="page-wrapper">
+            <canvas id="pdf-canvas"></canvas>
+            <!-- Camada interativa de caixas de texto -->
+            <div id="text-overlay" class="text-overlay"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra de Status Inferior -->
+    <footer class="status-bar">
+      <div class="status-left">
+        <span id="file-info">Nenhum arquivo carregado</span>
+        <span id="status-separator" class="hidden">•</span>
+        <span id="edits-counter" class="edits-counter hidden">0 alterações pendentes</span>
+      </div>
+      <div class="status-right">
+        <span id="engine-status">Backend Rust: <b class="status-ready">Conectado (3789)</b></span>
+      </div>
+    </footer>
+
+    <!-- Input de arquivo invisível para fallback -->
+    <input type="file" id="file-input" accept="application/pdf" style="display: none;">
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
