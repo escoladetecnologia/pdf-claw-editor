@@ -353,7 +353,7 @@ class PdfClawEditor {
       await this.renderCurrentPage();
     } catch (err) {
       console.error('Erro ao abrir PDF:', err);
-      alert('Falha ao processar o arquivo PDF. Verifique se o arquivo não está corrompido ou protegido por senha.');
+      alert('Falha ao processar o arquivo PDF: ' + (err && err.message ? err.message : err));
     }
   }
 
@@ -413,7 +413,14 @@ class PdfClawEditor {
     await page.render({ canvasContext: ctx, transform, viewport: this.viewport }).promise;
 
     // Geometria do PDF original (textos, imagens, links) - calculada uma vez por página
-    const cache = await this.buildPageCache(this.currentPageNum, page);
+    let cache;
+    try {
+      cache = await this.buildPageCache(this.currentPageNum, page);
+    } catch (err) {
+      // Não deixa o PDF inteiro falhar por causa da extração de caixas: mostra a página sem overlay
+      console.error('Falha ao extrair caixas da página:', err);
+      cache = { texts: [], images: [], links: [] };
+    }
     if (pageAtStart !== this.currentPageNum) return; // o usuário trocou de página no meio
     this.cache = cache;
     this.rebuildOverlay();
