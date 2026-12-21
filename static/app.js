@@ -279,26 +279,7 @@ class PdfClawEditor {
   }
 
   async triggerOpenFile() {
-    // Tenta primeiro o diálogo nativo do Rust
-    try {
-      const res = await fetch('/api/open-file-dialog', { method: 'POST' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.path && data.base64) {
-          const binaryString = atob(data.base64);
-          const bytes = new Uint8Array(binaryString.length);
-          for (let i = 0; i < binaryString.length; i++) {
-            bytes[i] = binaryString.charCodeAt(i);
-          }
-          this.currentFilePath = data.path;
-          this.loadPdfBytes(bytes.buffer, data.name || 'documento.pdf');
-          return;
-        }
-      }
-    } catch (err) {
-      console.log('Usando diálogo web como fallback:', err);
-    }
-    // Fallback: input de arquivo do navegador
+    // Usa o seletor do próprio navegador: o diálogo nativo do Rust abre atrás da janela no Windows
     this.dom.fileInput.click();
   }
 
@@ -1313,6 +1294,10 @@ class PdfClawEditor {
   }
 
   async sendToBackend(bytes, saveAs) {
+    // Grava direto só quando o caminho é absoluto e não é "Salvar Como".
+    // Diálogos nativos do Windows abrem atrás do navegador, então o restante vai por download.
+    const isAbsolute = !!this.currentFilePath && /^[a-zA-Z]:[\\/]/.test(this.currentFilePath);
+    if (saveAs || !isAbsolute) return 'unavailable';
     const base64Data = this.bytesToBase64(bytes);
     try {
       const endpoint = saveAs ? '/api/save-as-dialog' : '/api/save-pdf';
