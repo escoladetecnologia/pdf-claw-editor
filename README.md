@@ -53,7 +53,7 @@ Tudo isso rodando sobre um motor nativo em **Rust** que consome **menos de 5MB d
 ### 1. Inicialização Rápida no Windows (1 Clique)
 Basta dar um duplo clique no arquivo:
 ```cmd
-iniciar-editor.bat
+iniciar-editor-PDF.bat
 ```
 
 ### 2. Via Linha de Comando (Qualquer Sistema)
@@ -124,7 +124,7 @@ pdf-claw-editor/
 ├── Cargo.toml                  # Configuração de dependências Rust
 ├── LICENSE                     # Licença MIT
 ├── README.md                   # Documentação do projeto
-├── iniciar-editor.bat          # Launcher rápido para Windows
+├── iniciar-editor-PDF.bat          # Launcher rápido para Windows
 ├── src/
 │   ├── main.rs                 # Servidor Axum e rotas IPC
 │   └── pdf_engine.rs           # Motor de manipulação de PDF em Rust
