@@ -59,6 +59,9 @@
         <button id="btn-add-text" class="btn btn-outline" disabled title="Adicionar nova caixa de texto">
           <span class="icon">➕</span> Novo Texto
         </button>
+        <button id="btn-link-area" class="btn btn-outline" disabled title="Desenhe uma área e informe a URL">
+          <span class="icon">🔗</span> Área de Link
+        </button>
         <button id="btn-toggle-boxes" class="btn btn-outline active" title="Destacar Caixas de Texto">
           <span class="icon">🎯</span> Caixas: <b id="boxes-status">ON</b>
         </button>
@@ -67,25 +70,37 @@
 
     <!-- Barra de Ferramentas Flutuante para a Caixa Selecionada -->
     <div id="floating-text-toolbar" class="floating-toolbar hidden">
-      <div class="tool-group">
-        <label for="font-size-input">Tamanho:</label>
-        <input type="number" id="font-size-input" min="6" max="120" step="1" value="14">
-        <span>px</span>
+      <div id="tool-group-text" class="tool-set">
+        <div class="tool-group">
+          <label for="font-size-input">Tamanho:</label>
+          <input type="number" id="font-size-input" min="4" max="120" step="1" value="12">
+          <span>pt</span>
+        </div>
+        <div class="tool-group">
+          <label for="font-color-input">Cor:</label>
+          <input type="color" id="font-color-input" value="#000000">
+        </div>
+        <div class="tool-group">
+          <label for="font-family-select">Fonte:</label>
+          <select id="font-family-select">
+            <option value="Helvetica">Helvetica / Arial</option>
+            <option value="TimesRoman">Times New Roman</option>
+            <option value="Courier">Courier / Monospace</option>
+          </select>
+        </div>
       </div>
-      <div class="tool-group">
-        <label for="font-color-input">Cor:</label>
-        <input type="color" id="font-color-input" value="#000000">
+      <div id="tool-group-link" class="tool-set">
+        <div class="tool-group">
+          <label for="link-url-input">Link:</label>
+          <input type="text" id="link-url-input" placeholder="https://...">
+        </div>
+        <button id="btn-link-apply" class="btn-mini" title="Aplicar URL (Enter)">✔</button>
+        <button id="btn-link-open" class="btn-mini" title="Abrir link (ou Ctrl + clique)">↗</button>
+        <button id="btn-remove-link" class="btn-mini" title="Remover o link e manter o texto">🔗✖</button>
       </div>
-      <div class="tool-group">
-        <label for="font-family-select">Fonte:</label>
-        <select id="font-family-select">
-          <option value="Helvetica">Helvetica / Arial</option>
-          <option value="TimesRoman">Times New Roman</option>
-          <option value="Courier">Courier / Monospace</option>
-        </select>
-      </div>
-      <button id="btn-delete-box" class="btn-danger-icon" title="Excluir Caixa">🗑️</button>
+      <button id="btn-delete-box" class="btn-danger-icon" title="Excluir">🗑️</button>
     </div>
+
 
     <!-- Área Principal de Conteúdo -->
     <main class="main-workspace">
@@ -131,6 +146,7 @@
         <span id="file-info">Nenhum arquivo carregado</span>
         <span id="status-separator" class="hidden">•</span>
         <span id="edits-counter" class="edits-counter hidden">0 alterações pendentes</span>
+        <span id="mode-hint" class="mode-hint hidden"></span>
       </div>
       <div class="status-right">
         <span id="engine-status">Backend Rust: <b class="status-ready">Conectado (3789)</b></span>
