@@ -457,15 +457,21 @@ class PdfClawEditor {
     });
 
     // Imagens
-    const images = (await this.detectImages(page)).map((box, idx) => ({
-      key: `i${pageNum}_${idx}`,
-      kind: 'image',
-      pageNum,
-      ...box
-    }));
+    let images = [];
+    try {
+      const boxes = await this.detectImages(page);
+      images = boxes.map((box, idx) => ({ key: `i${pageNum}_${idx}`, kind: 'image', pageNum, ...box }));
+    } catch (err) {
+      console.error('Falha ao detectar imagens:', err);
+    }
 
     // Links que já existem no PDF (apenas os que têm URL externa)
-    const annotations = await page.getAnnotations();
+    let annotations = [];
+    try {
+      annotations = await page.getAnnotations();
+    } catch (err) {
+      console.error('Falha ao ler anotações da página:', err);
+    }
     const links = [];
     annotations.forEach((a, i) => {
       const url = a.url || a.unsafeUrl;
